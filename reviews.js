@@ -6,6 +6,7 @@ const info=document.querySelector('.info');(info?.parentNode||document.querySele
 const ratings={food:0,drink:0,place:0,service:0};
 wrap.querySelectorAll('.stars').forEach(box=>{const key=box.dataset.rating;box.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{ratings[key]=Number(btn.dataset.value);box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',Number(b.dataset.value)<=ratings[key]));});});
 const SB=window.supabase&&window.supabase.createClient('https://bjpascssizuskiujnzvf.supabase.co','sb_publishable_VMPe2QDMNfdwwAEAYQ2Y4A_3idOGTvr');
+if(SB){wrap.style.display='none';SB.from('site_settings').select('value').eq('key','show_reviews').maybeSingle().then(r=>{const v=r&&r.data&&r.data.value;wrap.style.display=(v===false||v==='false')?'none':''},()=>{wrap.style.display=''})}
 const msgEl=wrap.querySelector('#reviewMsg'),list=document.createElement('div');wrap.querySelector('.reviews-box').appendChild(list);
 const LB={food:'غذا',drink:'نوشیدنی',place:'محیط',service:'مهمان‌نوازی'},fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 async function showList(){if(!SB)return;const r=await SB.from('reviews').select('id,food_rating,drink_rating,environment_rating,hospitality_rating,overall_rating,comment,created_at').eq('approved',true).order('created_at',{ascending:false}).limit(30);if(r.error||!r.data||!r.data.length)return;list.innerHTML='';list.style.cssText='margin-top:26px';
