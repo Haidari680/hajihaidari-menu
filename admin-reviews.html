@@ -1,0 +1,13 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مدیریت نظرات</title>
+<style>body{margin:0;background:#06152f;color:#fff;font-family:Tahoma,system-ui,sans-serif;padding:18px}main{max-width:760px;margin:auto}h1{color:#f5d27a}a{color:#f5d27a}.r{background:#0b2347;border:1px solid #8c6320;border-radius:14px;padding:14px;margin:12px 0}.r.h{opacity:.55}.r p{margin:6px 0;line-height:1.9;white-space:pre-wrap;word-break:break-word}.r small{color:#aab}button{font:inherit;border-radius:10px;border:1px solid #e8b84f;background:#06152f;color:#f5d27a;padding:7px 14px;margin-left:8px;cursor:pointer}button.d{border-color:#e55;color:#f99}</style></head><body><main><h1>⭐ مدیریت نظرات</h1><p><a href="admin.html">← بازگشت به مدیریت منو</a></p><p id="m">در حال بارگذاری…</p><div id="l"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sb=supabase.createClient('https://bjpascssizuskiujnzvf.supabase.co','sb_publishable_VMPe2QDMNfdwwAEAYQ2Y4A_3idOGTvr'),$=id=>document.getElementById(id),LB={food:'غذا',drink:'نوشیدنی',place:'محیط',service:'مهمان‌نوازی'};
+async function load(){const s=(await sb.auth.getSession()).data.session;if(!s){$('m').innerHTML='ابتدا در <a href="admin.html">admin.html</a> وارد شوید، بعد این صفحه را دوباره باز کنید.';return}
+ const r=await sb.from('reviews').select('*').order('created_at',{ascending:false});if(r.error){$('m').textContent='خطا: '+r.error.message;return}
+ $('m').textContent=r.data.length?'':'هنوز نظری ثبت نشده است.';const box=$('l');box.innerHTML='';
+ r.data.forEach(x=>{const d=document.createElement('div');d.className='r'+(x.approved?'':' h');const rt=document.createElement('small');rt.textContent=[['غذا',x.food_rating],['نوشیدنی',x.drink_rating],['محیط',x.environment_rating],['مهمان‌نوازی',x.hospitality_rating]].map(([k,v])=>k+': '+v+'★').join(' | ');
+  const p=document.createElement('p');p.textContent=x.comment||'';const dt=document.createElement('small');dt.textContent=new Date(x.created_at).toLocaleString('fa-AF')+(x.approved?'':' — مخفی');
+  const b1=document.createElement('button');b1.textContent=x.approved?'مخفی کردن':'نمایش دادن';b1.onclick=async()=>{const u=await sb.from('reviews').update({approved:!x.approved}).eq('id',x.id);if(u.error)alert('خطا: '+u.error.message);load()};
+  const b2=document.createElement('button');b2.className='d';b2.textContent='حذف همیشگی';b2.onclick=async()=>{if(!confirm('این نظر برای همیشه حذف شود؟'))return;const u=await sb.from('reviews').delete().eq('id',x.id);if(u.error)alert('خطا: '+u.error.message);load()};
+  d.append(rt,p,dt,document.createElement('br'),b1,b2);box.appendChild(d)})}
+load();</script></body></html>
