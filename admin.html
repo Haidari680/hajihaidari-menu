@@ -14,4 +14,5 @@ async function loadReviews(){const box=document.getElementById('reviewList');box
 async function revToggle(id,v){const u=await sb.from('reviews').update({approved:v}).eq('id',id);if(u.error)alert('خطا: '+u.error.message);loadReviews()}
 async function revDel(id){if(!confirm('این نظر برای همیشه حذف شود؟'))return;const u=await sb.from('reviews').delete().eq('id',id);if(u.error)alert('خطا: '+u.error.message);loadReviews()}
 </script>
+<script src="./admin-foods-pro.js"></script>
 </body></html>
